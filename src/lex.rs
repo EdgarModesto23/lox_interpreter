@@ -1,4 +1,5 @@
 use core::panic;
+use std::fmt;
 use std::{collections::HashMap, usize};
 
 #[derive(Debug, Clone, Copy)]
@@ -52,6 +53,57 @@ pub enum TokenType {
     EOF,
 }
 
+impl fmt::Display for TokenType {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        let text = match self {
+            TokenType::LEFTPAREN => "LEFT_PAREN",
+            TokenType::RIGHTPAREN => "RIGHT_PAREN",
+            TokenType::LEFTBRACE => "LEFT_BRACE",
+            TokenType::RIGHTBRACE => "RIGHT_BRACE",
+            TokenType::COMMA => "COMMA",
+            TokenType::DOT => "DOT",
+            TokenType::MINUS => "MINUS",
+            TokenType::PLUS => "PLUS",
+            TokenType::SEMICOLON => "SEMICOLON",
+            TokenType::SLASH => "SLASH",
+            TokenType::STAR => "STAR",
+
+            TokenType::BANG => "BANG",
+            TokenType::BANGEQUAL => "BANG_EQUAL",
+            TokenType::EQUAL => "EQUAL",
+            TokenType::EQUALEQUAL => "EQUAL_EQUAL",
+            TokenType::GREATER => "GREATER",
+            TokenType::GREATEREQUAL => "GREATER_EQUAL",
+            TokenType::LESS => "LESS",
+            TokenType::LESSEQUAL => "LESS_EQUAL",
+
+            TokenType::IDENTIFIER => "IDENTIFIER",
+            TokenType::STRING => "STRING",
+            TokenType::NUMBER => "NUMBER",
+
+            TokenType::AND => "AND",
+            TokenType::CLASS => "CLASS",
+            TokenType::ELSE => "ELSE",
+            TokenType::FALSE => "FALSE",
+            TokenType::FUN => "FUN",
+            TokenType::FOR => "FOR",
+            TokenType::IF => "IF",
+            TokenType::NIL => "NIL",
+            TokenType::OR => "OR",
+            TokenType::PRINT => "PRINT",
+            TokenType::RETURN => "RETURN",
+            TokenType::SUPER => "SUPER",
+            TokenType::THIS => "THIS",
+            TokenType::TRUE => "TRUE",
+            TokenType::VAR => "VAR",
+            TokenType::WHILE => "WHILE",
+
+            TokenType::EOF => "EOF",
+        };
+        write!(f, "{text}")
+    }
+}
+
 #[derive(Debug)]
 pub enum Literal {
     Number(f64),
@@ -60,12 +112,29 @@ pub enum Literal {
     Nil,
 }
 
+impl fmt::Display for Literal {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            Literal::Number(n) => write!(f, "{n}"),
+            Literal::String(s) => write!(f, "\"{s}\""),
+            Literal::Bool(b) => write!(f, "{b}"),
+            Literal::Nil => write!(f, "null"),
+        }
+    }
+}
+
 #[derive(Debug)]
 pub struct Token {
     token_type: TokenType,
     lexeme: String,
     literal: Literal,
     line: i32,
+}
+
+impl fmt::Display for Token {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        write!(f, "{} {} {}", self.token_type, self.lexeme, self.literal)
+    }
 }
 
 impl Token {

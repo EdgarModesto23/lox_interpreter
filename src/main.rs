@@ -31,7 +31,9 @@ fn main() {
 
                 let tokens = lexer.scan();
 
-                dbg!(tokens);
+                for token in tokens {
+                    println!("{}", token);
+                }
             } else {
                 println!("EOF  null"); // Placeholder, replace this line when implementing the scanner
             }
