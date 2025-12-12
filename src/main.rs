@@ -1,6 +1,7 @@
 #![allow(unused_variables)]
 use std::env;
 use std::fs;
+use std::process::exit;
 
 use codecrafters_interpreter::lex::Lexer;
 
@@ -33,6 +34,10 @@ fn main() {
 
                 for token in tokens {
                     println!("{}", token);
+                }
+
+                if lexer.had_error() {
+                    exit(65);
                 }
             } else {
                 println!("EOF  null"); // Placeholder, replace this line when implementing the scanner

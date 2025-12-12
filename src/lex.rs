@@ -1,4 +1,3 @@
-use core::panic;
 use std::fmt;
 use std::{collections::HashMap, usize};
 
@@ -155,6 +154,7 @@ pub struct Lexer {
     start: usize,
     current: usize,
     line: i32,
+    had_error: bool,
 }
 
 use once_cell::sync::Lazy;
@@ -187,7 +187,8 @@ impl Lexer {
             tokens: Vec::new(),
             start: 0,
             current: 0,
-            line: 0,
+            line: 1,
+            had_error: false,
         }
     }
 
@@ -199,6 +200,15 @@ impl Lexer {
         let c = self.source[self.current];
         self.current += 1;
         c
+    }
+
+    pub fn had_error(&self) -> bool {
+        self.had_error
+    }
+
+    fn error(&mut self, line: i32, message: String) {
+        eprintln!("[line {}] Error: {}", line, message);
+        self.had_error = true;
     }
 
     fn scan_token(&mut self) {
@@ -268,7 +278,7 @@ impl Lexer {
 
                 dbg!(self.is_alpha(c));
 
-                panic!("Unknown token {}", c);
+                self.error(self.line, format!("Unexpected character: {}", c));
             }
         }
     }
@@ -312,7 +322,10 @@ impl Lexer {
         let val: String = self.source[self.start..self.current].iter().collect();
         let val_f64 = match val.parse::<f64>() {
             Ok(number) => number,
-            Err(e) => panic!("Not a number {}", e),
+            Err(e) => {
+                self.error(self.line, format!("Not a number {}", e));
+                return;
+            }
         };
         self.add_token(TokenType::NUMBER, Literal::Number(val_f64));
     }
@@ -332,7 +345,7 @@ impl Lexer {
             self.next();
         }
         if self.is_at_end() {
-            panic!("Unterminated string");
+            self.error(self.line, "Unterminated string".to_string());
         }
 
         self.next();
